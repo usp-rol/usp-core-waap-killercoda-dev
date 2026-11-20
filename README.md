@@ -21,6 +21,7 @@ This repository contains the scenarios published via [killercoda](https://killer
 * usp-core-waap-graphql          : scenario to show-case Core WAAP GraphQL filtering feature
 * usp-core-waap-argocd           : scenario to show-case Core WAAP devops integration
 * usp-core-waap-kyverno          : scenario to show-case Core WAAP global policies using Kyverno
+* usp-core-waap-gateway-api      : **local only** (see [Local only scenarios](#local-only-scenarios)) scenario to show-case Core WAAP policies with the Kubernetes Gateway API (Envoy Gateway)
 
 All scenarios can also be tried out locally in a kind cluster, see [Run scenarios locally](#run-scenarios-locally-kind).
 
@@ -173,7 +174,7 @@ For a patch release of a single scenario setting `CORE_WAAP_HELM_VERSION="2.1.3"
 
 Every scenario can be run in a local [kind](https://kind.sigs.k8s.io/) cluster mimicking killercoda: a "runner" container acts as the killercoda host (`~/.scenario_staging`, `/var/log/killercoda`, `127.0.0.1:<node-port>` forwarded to the cluster) and executes the scenario's background/foreground/verify scripts as defined in its `index.json`.
 
-Prerequisites: `docker` or `podman` (rootless works), `jq`, `python3` and `kind` (or run `local/kc tools` to download a pinned version to `local/.bin/`).
+Prerequisites: `docker` or `podman` (rootless works), `jq`, `curl` and `python3` (tests only). Everything else is provided: `make up` / `make test` verify the prerequisites first and download a pinned `kind` to `local/.bin/` (unless already installed), `helm` and `kubectl` come with the scenario terminal (`make check` runs the verification alone).
 
 ```shell
 make up SCENARIO=usp-core-waap-intro     # create cluster, start the scenario (intro background script)
@@ -187,6 +188,19 @@ Within the terminal follow the scenario steps (rendered on github or shown in th
 * `kc-verify [n]`, `kc-step n`, `kc-text [n]`, `kc-help`
 
 Node-ports (30022 30070 30080 30081 30090) are also accessible from your browser via `http://localhost:<port>` (instead of the killercoda traffic links). Background script logs are in `/var/log/killercoda/` within the terminal (or `local/kc logs <scenario>`).
+
+### Local only scenarios
+
+Scenarios not working on killercoda are **not listed in `structure.json`** (thus not part of the killercoda profile listing, `make test-all` and the CI tests) and only run locally:
+
+* `usp-core-waap-gateway-api` : killercoda's TLS terminating reverse proxy (generated hostnames) prevents hostname based gateway routing. There are no public demo images of the USP Core WAAP Gateway, the intro checks if the artifacts configured in `shared/profiles/core-waap-gateway/profile.env` can be pulled. Temporary access credentials are available via [development@united-security-providers.ch](mailto:development@united-security-providers.ch) and are provided by
+
+  ```shell
+  make up SCENARIO=usp-core-waap-gateway-api GW_REGISTRY_USER=<user> GW_REGISTRY_PASSWORD=<password>
+  make test SCENARIO=usp-core-waap-gateway-api GW_REGISTRY_USER=<user> GW_REGISTRY_PASSWORD=<password>
+  ```
+
+  or, as a demo user would, within the scenario: step 1 (`bash registry-access.sh`) asks for them and stores them in `~/registry.env`. `GW_REGISTRY`, `GW_PROXY_IMAGE`, `GW_EXTENSION_SERVER_IMAGE`, `GW_HELM_CHART` and `GW_HELM_VERSION` override the profile defaults the same way.
 
 ## Automated scenario tests
 

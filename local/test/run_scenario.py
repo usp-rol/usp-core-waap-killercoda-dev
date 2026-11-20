@@ -288,6 +288,9 @@ class ScenarioTest:
             "waap-logs.txt": "kubectl get pods -A -l app.kubernetes.io/name=usp-core-waap-proxy --no-headers"
                              " | while read -r ns pod _; do kubectl logs -n $ns $pod --all-containers --prefix --tail=2000; done",
             "juiceshop-logs.txt": "kubectl logs -n juiceshop juiceshop --tail=500",
+            # gateway api scenarios (empty otherwise)
+            "gateway.txt": "kubectl get gateways,httproutes,waapcorazapolicies,waapratelimitpolicies -A -o yaml 2>/dev/null",
+            "gateway-logs.txt": "kubectl logs -n envoy-gateway-system --all-containers --prefix --tail=2000 -l 'app.kubernetes.io/name in (envoy,gateway-helm,waap-extension-server)' 2>/dev/null",
         }
         for name, cmd in cmds.items():
             r = self.runner_exec("bash", "-c", cmd)

@@ -20,6 +20,7 @@ Changes to the [USP Killercoda](https://killercoda.com/united-security-providers
 
 - Run scenarios locally in a kind cluster (`local/kc`, `make up|shell|down SCENARIO=...`)
 - Automated scenario tests replaying the user journey (`make test SCENARIO=...`, github workflow)
+- Scenario `USP Core WAAP Gateway API` (local kind only, not published on killercoda): Core WAAP policies with the Kubernetes Gateway API (Envoy Gateway and USP WAAP extension server), checking registry access first
 
 ## [2026-44] - 2026-10-29
 

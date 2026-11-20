@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 United Security Providers AG, Switzerland
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
+# OWASP Juice Shop, the deliberately insecure web application, only reachable within the cluster
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: waap-demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: juiceshop
+  namespace: waap-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: juiceshop
+  template:
+    metadata:
+      labels:
+        app: juiceshop
+    spec:
+      containers:
+        - name: juiceshop
+          image: docker.io/bkimminich/juice-shop:v20.3.0
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: juiceshop
+  namespace: waap-demo
+spec:
+  selector:
+    app: juiceshop
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 3000

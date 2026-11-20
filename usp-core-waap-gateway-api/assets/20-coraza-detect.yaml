@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 United Security Providers AG, Switzerland
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Coraza with the OWASP Core Rule Set for Juice Shop, in mode DETECT: only logs what it would block.
+# Same name in 20-coraza-detect.yaml and 21-coraza-block.yaml, so applying one
+# replaces the other. Everything not set here has its default, e.g. request
+# bodies (and JSON in them) are inspected.
+#
+# The rule exception is for a false positive: the long polling of socket.io, which Juice Shop
+# uses for its notifications, sends POST requests with Content-Type text/plain, which the
+# Core Rule Set does not allow by default (rule 920420).
+---
+apiVersion: waap.u-s-p.ch/v1alpha1
+kind: WaapCorazaPolicy
+metadata:
+  name: juiceshop
+  namespace: waap-demo
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: juiceshop
+  crs:
+    mode: DETECT
+    request:
+      ruleExceptions:
+        - path: /socket.io/
+          ruleIds:
+            - 920420
+          ruleExceptionMetadata:
+            comment: socket.io long polling posts text/plain

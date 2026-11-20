@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 United Security Providers AG, Switzerland
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
+# The gateway Juice Shop is exposed through. Envoy Gateway runs its Envoy proxy
+# in ${GW_NAMESPACE} using the USP Core WAAP proxy image.
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: core-waap-envoy
+  namespace: ${GW_DEMO_NAMESPACE}
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        container:
+          image: ${GW_PROXY_IMAGE}
+        pod:
+          imagePullSecrets:
+            - name: ${GW_PULL_SECRET_NAME}
+      envoyService:
+        type: ClusterIP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: gw
+  namespace: ${GW_DEMO_NAMESPACE}
+spec:
+  gatewayClassName: eg
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: core-waap-envoy
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 8080
+---
+# local kind only: exposes the gateway's envoy proxy pods on node-port ${GW_NODEPORT}
+apiVersion: v1
+kind: Service
+metadata:
+  name: gw-nodeport
+  namespace: ${GW_NAMESPACE}
+spec:
+  type: NodePort
+  selector:
+    gateway.envoyproxy.io/owning-gateway-namespace: ${GW_DEMO_NAMESPACE}
+    gateway.envoyproxy.io/owning-gateway-name: gw
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    nodePort: ${GW_NODEPORT}

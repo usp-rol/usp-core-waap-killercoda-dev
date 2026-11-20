@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# SPDX-FileCopyrightText: 2026 United Security Providers AG, Switzerland
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
+kubectl get waapratelimitpolicy juiceshop -n waap-demo \
+  && bash ~/waf-logs.sh | grep -q 'repeat offender'

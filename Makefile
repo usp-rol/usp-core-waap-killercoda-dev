@@ -4,17 +4,21 @@
 
 # usage: make <target> [SCENARIO=usp-core-waap-...]
 SCENARIO ?=
-SCENARIOS := $(shell jq -r '.items[].path' structure.json)
+SCENARIOS := $(shell jq -r '.items[].path' structure.json 2>/dev/null)
 SHELL_SCRIPTS := $(shell find shared tools local -name '*.sh') local/kc local/runner/kcrc
 
-.PHONY: help sync sync-check lint unit up shell logs down test test-all
+.PHONY: help check sync sync-check lint unit up shell logs down test test-all
 
 help:
+	@echo "check       verify host prerequisites (docker/podman, jq, curl, python3), download kind if missing"
 	@echo "sync        copy shared/ code into scenario assets"
 	@echo "sync-check  verify scenario assets are in sync with shared/"
 	@echo "lint        sync-check + shellcheck + unit tests"
 	@echo "up|shell|logs|down|test SCENARIO=<dir>   run a scenario in a local kind cluster"
 	@echo "test-all    test all scenarios (sequentially)"
+
+check:
+	local/kc check --test
 
 sync:
 	tools/sync-shared.sh

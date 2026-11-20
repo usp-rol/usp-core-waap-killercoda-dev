@@ -1,0 +1,51 @@
+{
+  "title": "USP Core WAAP Gateway API",
+  "description": "protecting the OWASP Juice Shop behind a Kubernetes Gateway API gateway (Envoy Gateway) using USP Core WAAP policies (local kind only)",
+  "details": {
+    "intro": {
+      "text": "intro/info.md",
+      "background": "intro/background.sh",
+      "foreground": "intro/foreground.sh"
+    },
+    "assets": {
+      "host01": [
+        {"file": "*", "target": "~/.scenario_staging/"}
+      ]
+    },
+    "steps": [
+      {
+        "title": "Step 1: Check registry access",
+        "text": "step1/info.md",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Step 2: Expose Juice Shop via Envoy Gateway",
+        "text": "step2/info.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Step 3: Detect attacks with a WaapCorazaPolicy",
+        "text": "step3/info.md",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Step 4: Block attacks",
+        "text": "step4/info.md",
+        "verify": "step4/verify.sh"
+      },
+      {
+        "title": "Step 5: Block repeat offenders with a WaapRateLimitPolicy",
+        "text": "step5/info.md",
+        "verify": "step5/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "kubernetes-kubeadm-1node"
+  }
+}

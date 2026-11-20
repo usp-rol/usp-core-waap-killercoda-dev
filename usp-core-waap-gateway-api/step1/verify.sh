@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# SPDX-FileCopyrightText: 2026 United Security Providers AG, Switzerland
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
+source ~/.scenario_staging/shared-init.sh
+check_gateway_access

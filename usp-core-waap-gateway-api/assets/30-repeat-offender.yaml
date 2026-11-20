@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 United Security Providers AG, Switzerland
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Repeat offender protection for Juice Shop: a client that gets more than 3 responses with
+# status 403 (as from blocked attacks, with 21-coraza-block.yaml) within 30 seconds is
+# blocked completely, with 429, also for harmless requests, until 30 seconds have passed.
+#
+# Clients are identified by the IP of the connection: the default, the X-Forwarded-For header,
+# is not set by the node-port, and a request without it gets a 403. Through the
+# node-port all requests of this terminal come from the same address, so they count as one client.
+---
+apiVersion: waap.u-s-p.ch/v1alpha1
+kind: WaapRateLimitPolicy
+metadata:
+  name: juiceshop
+  namespace: waap-demo
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: juiceshop
+  repeatOffender:
+    clientIdentification:
+      useDownstreamIp: true
+    violation:
+      httpCodes:
+        - "403"
+      threshold: 3
+      duration: 30s

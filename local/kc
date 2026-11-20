@@ -7,6 +7,7 @@
 # Run killercoda scenarios in a local kind cluster.
 #
 # usage: local/kc <command> [scenario] [options]
+#   check [--test]              verify host prerequisites, download kind if missing (done automatically by 'up' and 'test')
 #   tools                       download pinned kind binary to local/.bin (if kind is not installed)
 #   build                       build the runner image (done automatically by 'up' if missing)
 #   up <scenario> [--no-host-ports]
@@ -18,11 +19,14 @@
 #   list                        list scenarios (see structure.json)
 #
 # env: KC_ENGINE=docker|podman (auto-detected), KEEP=1 (test: keep cluster), KC_STEP_TIMEOUT, KC_VERIFY_TIMEOUT
+#      GW_* (i.e. GW_REGISTRY_USER, GW_REGISTRY_PASSWORD): passed into the runner if set (registry settings of local only scenarios)
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KIND_VERSION="v0.30.0"
+# settings passed from the host into the runner (if set)
+FORWARD_ENV="GW_REGISTRY GW_REGISTRY_USER GW_REGISTRY_PASSWORD GW_PROXY_IMAGE GW_EXTENSION_SERVER_IMAGE GW_HELM_CHART GW_HELM_VERSION"
 # node-ports used by scenarios (forwarded to 127.0.0.1 inside the runner and optionally on the host)
 FORWARD_PORTS="30022 30070 30080 30081 30090"
 
@@ -37,7 +41,7 @@ detect_engine() {
   elif command -v docker > /dev/null; then
     echo docker
   else
-    die "neither docker nor podman found"
+    die "neither docker nor podman found: install one of them (https://docs.docker.com/engine/install/ or https://podman.io/docs/installation)"
   fi
 }
 ENGINE=$(detect_engine)
@@ -115,13 +119,30 @@ kind_run() {
   fi
 }
 
+# cmd_check [--test] : verify host prerequisites, download kind if missing (helm and kubectl are provided by the runner image)
+cmd_check() {
+  local missing=() tool
+  for tool in jq curl; do
+    command -v "$tool" > /dev/null || missing+=("$tool")
+  done
+  [ "${1:-}" = --test ] && ! command -v python3 > /dev/null && missing+=(python3)
+  [ ${#missing[@]} -eq 0 ] || die "missing host tools: ${missing[*]} (i.e. 'sudo apt install ${missing[*]}')"
+  $ENGINE info > /dev/null 2>&1 \
+    || die "$ENGINE is installed but not usable: is it running and may your user use it (i.e. 'sudo systemctl start docker', docker group)?"
+  if [ ! -x "$ROOT/local/.bin/kind" ] && ! command -v kind > /dev/null; then
+    info "kind not found, downloading it to local/.bin"
+    cmd_tools > /dev/null
+  fi
+  info "prerequisites ok: $ENGINE, $("$(kind_bin)" version | cut -d' ' -f1-2) (helm/kubectl are provided within the scenario)"
+}
+
 cmd_build() {
   info "building runner image $(runner_image)"
   $ENGINE build -t "$(runner_image)" "$ROOT/local/runner" || die "failed to build runner image"
 }
 
 cmd_up() {
-  local host_ports=1 image node_ip
+  local host_ports=1 image node_ip var env_args=()
   [ "${1:-}" = "--no-host-ports" ] && host_ports=0
   if $ENGINE inspect "$RUNNER" > /dev/null 2>&1; then
     die "$SCENARIO is already up (use 'local/kc down $SCENARIO' first)"
@@ -147,9 +168,12 @@ cmd_up() {
   node_ip=$($ENGINE inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "${CLUSTER}-control-plane")
   [ -n "$node_ip" ] || die "could not determine node ip of ${CLUSTER}-control-plane"
 
+  for var in $FORWARD_ENV; do
+    [ -n "${!var:-}" ] && env_args+=(-e "$var")
+  done
   info "starting runner $RUNNER (node ip $node_ip)"
   $ENGINE run -d --name "$RUNNER" --network kind --hostname controlplane \
-    -e KC_NODE_IP="$node_ip" -e KC_FORWARD_PORTS="$FORWARD_PORTS" -e TERM=xterm \
+    -e KC_NODE_IP="$node_ip" -e KC_FORWARD_PORTS="$FORWARD_PORTS" -e TERM=xterm "${env_args[@]}" \
     -v "$ROOT/$SCENARIO:/kc/scenario:ro" \
     -v "$ROOT/local/runner:/opt/kc:ro" \
     -v "$STATE/pods:/var/log/pods:ro" \
@@ -214,6 +238,7 @@ cmd_list() {
 }
 
 case "${1:-}" in
+  check) cmd_check "${2:-}" ;;
   tools) cmd_tools ;;
   build) cmd_build ;;
   list) cmd_list ;;
@@ -221,6 +246,10 @@ case "${1:-}" in
     cmd=$1
     use_scenario "${2:-}"
     shift 2
+    case "$cmd" in
+      up) cmd_check ;;
+      test) cmd_check --test ;;
+    esac
     "cmd_$cmd" "$@"
     ;;
   *)
