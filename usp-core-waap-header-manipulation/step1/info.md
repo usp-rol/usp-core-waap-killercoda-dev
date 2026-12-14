@@ -83,7 +83,17 @@ curl -s \
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+{
+  "headers": {
+    "Accept": "*/*",
+    "Host": "httpbin",
+    "Referer": "https://intranet.example.com/secret-project/overview",
+    "User-Agent": "curl/8.5.0",
+    "X-Envoy-Expected-Rq-Timeout-Ms": "15000",
+    "X-Envoy-Original-Host": "127.0.0.1:30090",
+    "X-Forwarded-Host": "127.0.0.1:30090"
+  }
+}
 ```
 
 </details>
@@ -103,7 +113,13 @@ curl -s -o /dev/null -D - http://127.0.0.1:30090/get
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+HTTP/1.1 200 OK
+server: envoy
+date: Mon, 14 Dec 2026 14:36:27 GMT
+content-type: application/json
+content-length: 323
+access-control-allow-origin: *
+access-control-allow-credentials: true
 ```
 
 </details>

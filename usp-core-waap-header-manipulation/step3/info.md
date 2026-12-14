@@ -139,7 +139,14 @@ curl -s -o /dev/null -D - http://127.0.0.1:30090/get
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+HTTP/1.1 200 OK
+server: envoy
+date: Mon, 14 Dec 2026 14:38:34 GMT
+content-type: application/json
+content-length: 386
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
 ```
 
 </details>
@@ -155,7 +162,7 @@ curl -s -o /dev/null -D - http://127.0.0.1:30090/cache/60 | grep -i cache-contro
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+cache-control: public, max-age=60
 ```
 
 </details>

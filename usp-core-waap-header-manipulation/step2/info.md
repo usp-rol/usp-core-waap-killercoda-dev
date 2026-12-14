@@ -126,7 +126,18 @@ curl -s \
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+{
+  "headers": {
+    "Accept": "*/*",
+    "Accept-Language": "en",
+    "Host": "httpbin",
+    "User-Agent": "curl/8.5.0",
+    "X-Envoy-Expected-Rq-Timeout-Ms": "15000",
+    "X-Envoy-Original-Host": "127.0.0.1:30090",
+    "X-Forwarded-Host": "127.0.0.1:30090",
+    "X-Waap-Protected": "true"
+  }
+}
 ```
 
 </details>
@@ -148,7 +159,18 @@ curl -s \
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+{
+  "headers": {
+    "Accept": "*/*",
+    "Accept-Language": "de-CH",
+    "Host": "httpbin",
+    "User-Agent": "curl/8.5.0",
+    "X-Envoy-Expected-Rq-Timeout-Ms": "15000",
+    "X-Envoy-Original-Host": "127.0.0.1:30090",
+    "X-Forwarded-Host": "127.0.0.1:30090",
+    "X-Waap-Protected": "true"
+  }
+}
 ```
 
 </details>

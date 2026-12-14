@@ -70,10 +70,10 @@ kubectl wait pods \
 
 ### Inspect cookies set by the backend
 
-The httpbin `/cookies/set` endpoint sets the cookies passed as query parameters using `Set-Cookie` response headers (and redirects to `/cookies`). Let the backend set a `sessionId` cookie via USP Core WAAP (node-port 30090) and look at the response headers (`-D -` prints the response headers, the body is discarded):
+The httpbin `/cookies/set/<name>/<value>` endpoint sets the given cookie using a `Set-Cookie` response header (and redirects to `/cookies`). Let the backend set a `sessionId` cookie via USP Core WAAP (node-port 30090) and look at the response headers (`-D -` prints the response headers, the body is discarded):
 
 ```shell
-curl -s -o /dev/null -D - "http://127.0.0.1:30090/cookies/set?sessionId=8f14e45fceea167a"
+curl -s -o /dev/null -D - "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45fceea167a"
 ```{{exec}}
 
 <details>
