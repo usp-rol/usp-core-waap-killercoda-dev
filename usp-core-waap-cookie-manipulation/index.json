@@ -1,0 +1,45 @@
+{
+  "title": "USP Core WAAP cookie manipulation",
+  "description": "Harden cookies and control cookies sent to the backend using cookie manipulation",
+  "details": {
+    "intro": {
+      "text": "intro/info.md",
+      "foreground": "intro/foreground.sh",
+      "background": "intro/background.sh"
+    },
+    "assets": {
+      "host01": [
+        {"file": "*", "target": "~/.scenario_staging/"}
+      ]
+    },
+    "steps": [
+      {
+        "title": "Access the backend via Core WAAP",
+        "text": "step1/info.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Harden response cookies",
+        "text": "step2/info.md",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Manipulate request cookies",
+        "text": "step3/info.md",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Configuration details",
+        "text": "step4/info.md"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "kubernetes-kubeadm-1node"
+  }
+}
