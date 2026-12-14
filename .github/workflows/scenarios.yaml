@@ -15,7 +15,7 @@ jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: sudo apt-get install -y shellcheck
       - run: make lint
       - uses: fsfe/reuse-action@v5
@@ -25,7 +25,7 @@ jobs:
     outputs:
       scenarios: ${{ steps.list.outputs.scenarios }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: list
         run: echo "scenarios=$(jq -c '[.items[].path]' structure.json)" >> "$GITHUB_OUTPUT"
 
@@ -38,7 +38,7 @@ jobs:
       matrix:
         scenario: ${{ fromJSON(needs.matrix.outputs.scenarios) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       # kind recommendation (several nodes/many pods exhaust the default inotify limits)
       - run: sudo sysctl -w fs.inotify.max_user_instances=512 fs.inotify.max_user_watches=524288
       - run: local/kc tools
@@ -46,7 +46,7 @@ jobs:
         env:
           KC_ENGINE: docker
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: test-output-${{ matrix.scenario }}
           path: local/test/out/${{ matrix.scenario }}
