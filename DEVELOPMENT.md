@@ -213,6 +213,8 @@ reuse annotate -l GPL-3.0-only -y 2025 -c "United Security Providers AG, Switzer
 
 as an example and then again verify compatibility by running `reuse lint`.
 
+Kubernetes/helm yaml files in `*/assets/` and `shared/profiles/` keep their license in a separate `<file>.license` file (add `--force-dot-license` to the command above), so their content stays identical to what users copy from the scenario markdown (`make lint` checks this).
+
 ## Release development work
 
 Once you are satisfied with your modifications (probably let them test by another team member) you then can update the "live" repo by **contributing back** via github.com to the upstream repo (consider reading through [github.com documentation](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) if unsure of how to do that).

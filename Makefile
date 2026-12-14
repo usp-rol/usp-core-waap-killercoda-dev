@@ -28,8 +28,9 @@ sync-check: ## verify scenario assets are in sync with shared/
 unit: ## run test harness unit tests
 	cd local/test && python3 -B -m unittest -v test_run_scenario
 
-lint: sync-check unit ## sync-check + unit + shellcheck
+lint: sync-check unit ## sync-check + unit + shellcheck + no inline SPDX in asset yaml
 	shellcheck $(SHELL_SCRIPTS)
+	@! grep -l SPDX */assets/*.yaml shared/profiles/*/*.yaml || { echo "use .license files for yaml assets (see DEVELOPMENT.md)"; exit 1; }
 
 ##@ Local kind cluster (SCENARIO=<dir> required for up|shell|logs|down|test)
 tools: ## download pinned kind to local/.bin (if kind is not installed)
