@@ -10,6 +10,14 @@ Changes to the [USP Killercoda](https://killercoda.com/united-security-providers
 
 ## [Unreleased]
 
+### Added
+
+- Added scenario `USP Core WAAP header manipulation` using [Helm chart version 2.2.2](https://docs.united-security-providers.ch/usp-core-waap/2.2.x/core-waap-releasenotes/)
+- Added scenario `USP Core WAAP cookie manipulation` using [Helm chart version 2.2.2](https://docs.united-security-providers.ch/usp-core-waap/2.2.x/core-waap-releasenotes/)
+- Added scenario `USP Core WAAP repeat offender protection` using [Helm chart version 2.2.2](https://docs.united-security-providers.ch/usp-core-waap/2.2.x/core-waap-releasenotes/)
+
+## [2026-50] - 2026-12-14
+
 ### Changed
 
 - Scenario scripts use shared code synced from `shared/` (per scenario Core WAAP profile, i.e. `core-waap-2.1`) instead of per scenario copies
@@ -20,9 +28,6 @@ Changes to the [USP Killercoda](https://killercoda.com/united-security-providers
 
 - Run scenarios locally in a kind cluster (`local/kc`, `make up|shell|down SCENARIO=...`)
 - Automated scenario tests replaying the user journey (`make test SCENARIO=...`, github workflow)
-- Added scenario `USP Core WAAP header manipulation` using [Helm chart version 2.2.2](https://docs.united-security-providers.ch/usp-core-waap/2.2.x/core-waap-releasenotes/)
-- Added scenario `USP Core WAAP cookie manipulation` using [Helm chart version 2.2.2](https://docs.united-security-providers.ch/usp-core-waap/2.2.x/core-waap-releasenotes/)
-- Added scenario `USP Core WAAP repeat offender protection` using [Helm chart version 2.2.2](https://docs.united-security-providers.ch/usp-core-waap/2.2.x/core-waap-releasenotes/)
 
 ## [2026-44] - 2026-10-29
 
