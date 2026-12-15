@@ -276,6 +276,9 @@ class ScenarioTest:
                     break
         finally:
             shell.close()
+        if ok and self.retried and self.args.strict:
+            self.say("  ! strict: blocks passed only after retries (a user would see these fail)")
+            ok = False
         if not ok:
             self.diagnostics()
         self.summary()
@@ -314,6 +317,8 @@ def main():
     p.add_argument("--out", default="out")
     p.add_argument("--step-timeout", type=int, default=int(os.environ.get("KC_STEP_TIMEOUT", 900)))
     p.add_argument("--verify-timeout", type=int, default=int(os.environ.get("KC_VERIFY_TIMEOUT", 300)))
+    p.add_argument("--strict", action="store_true", default=os.environ.get("STRICT") == "1",
+                   help="fail if a block only passed after retries (env STRICT=1)")
     p.add_argument("--list", action="store_true", help="only list the blocks that would be executed")
     args = p.parse_args()
 

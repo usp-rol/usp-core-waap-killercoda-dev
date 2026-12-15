@@ -17,7 +17,7 @@
 #   test <scenario>             up, replay the user journey (info.md exec blocks + verify.sh), down
 #   list                        list scenarios (see structure.json)
 #
-# env: KC_ENGINE=docker|podman (auto-detected), KEEP=1 (test: keep cluster), KC_NO_TMUX=1 (shell: no split layout), KC_STEP_TIMEOUT, KC_VERIFY_TIMEOUT
+# env: KC_ENGINE=docker|podman (auto-detected), KEEP=1 (test: keep cluster), STRICT=1 (test: fail on retried blocks), KC_NO_TMUX=1 (shell: no split layout), KC_STEP_TIMEOUT, KC_VERIFY_TIMEOUT
 
 set -euo pipefail
 
@@ -83,20 +83,28 @@ runner_image() {
 }
 
 cluster_config() {
-  local host_ports=$1 nodes=1 i p
+  local host_ports=$1 nodes=1 i p certs="$ROOT/local/certs.d"
   [ "$(jq -r '.backend.imageid' "$ROOT/$SCENARIO/index.json")" = "kubernetes-kubeadm-2nodes" ] && nodes=2
   echo "kind: Cluster"
   echo "apiVersion: kind.x-k8s.io/v1alpha4"
+  # local-only registry settings (i.e. custom CA: local/certs.d/<registry host>/ca.crt), see DEVELOPMENT.md
+  if [ -d "$certs" ]; then
+    echo "containerdConfigPatches:"
+    echo "- |-"
+    echo "  [plugins.\"io.containerd.grpc.v1.cri\".registry]"
+    echo "    config_path = \"/etc/containerd/certs.d\""
+  fi
   echo "nodes:"
   for ((i = 1; i <= nodes; i++)); do
     [ $i -eq 1 ] && echo "- role: control-plane" || echo "- role: worker"
+    [ $i -eq 1 ] || [ -d "$certs" ] && echo "  extraMounts:"
     # share control-plane pod logs with the runner (verify scripts grep /var/log/containers like on the killercoda
     # controlplane host); never share them between nodes, a kubelet removes log dirs of pods it doesn't run
     if [ $i -eq 1 ]; then
-      echo "  extraMounts:"
       echo "  - {hostPath: \"$STATE/pods\", containerPath: /var/log/pods}"
       echo "  - {hostPath: \"$STATE/containers\", containerPath: /var/log/containers}"
     fi
+    [ ! -d "$certs" ] || echo "  - {hostPath: \"$certs\", containerPath: /etc/containerd/certs.d, readOnly: true}"
     if [ $i -eq 1 ] && [ "$host_ports" = 1 ]; then
       echo "  extraPortMappings:"
       for p in $FORWARD_PORTS; do
@@ -144,7 +152,7 @@ check_up() {
 }
 
 cmd_up() {
-  local host_ports=1 image node_ip
+  local host_ports=1 image node_ip env_file
   [ "${1:-}" = "--no-host-ports" ] && host_ports=0
   check_up
   mkdir -p "$STATE/pods" "$STATE/containers"
@@ -162,8 +170,12 @@ cmd_up() {
   [ -n "$node_ip" ] || die "could not determine node ip of ${CLUSTER}-control-plane"
 
   info "starting runner $RUNNER (node ip $node_ip)"
+  # local-only overrides of scenario settings (i.e. CORE_WAAP_PROXY_IMAGE), never used on killercoda
+  env_file=""
+  [ ! -f "$ROOT/local/.env" ] || { env_file="$ROOT/local/.env"; info "using overrides from local/.env"; }
   $ENGINE run -d --name "$RUNNER" --network kind --hostname controlplane \
     -e KC_NODE_IP="$node_ip" -e KC_FORWARD_PORTS="$FORWARD_PORTS" -e TERM=xterm \
+    ${env_file:+--env-file "$env_file"} \
     -v "$ROOT/$SCENARIO:/kc/scenario:ro" \
     -v "$ROOT/local/runner:/opt/kc:ro" \
     -v "$STATE/pods:/var/log/pods:ro" \

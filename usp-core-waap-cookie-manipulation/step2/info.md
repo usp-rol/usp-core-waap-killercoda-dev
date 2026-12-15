@@ -105,7 +105,7 @@ The configuration is reloaded by the running USP Core WAAP instance (no restart 
 Let the backend set the `sessionId` cookie again until USP Core WAAP logs the cookie manipulation it would apply:
 
 ```shell
-until kubectl logs -n httpbin -l app.kubernetes.io/name=usp-core-waap-proxy --tail=-1 | grep -v '\[access\]\|coraza-waf' | grep 'sessionId' > /dev/null; do
+until kubectl logs -n httpbin -l app.kubernetes.io/name=usp-core-waap-proxy --tail=-1 | grep 'cookie_manipulation' | grep 'sessionId' > /dev/null; do
   curl -s -o /dev/null "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45fceea167a"
   echo "waiting for configuration reload..."; sleep 5
 done; echo "configuration active"
@@ -118,7 +118,7 @@ kubectl logs \
   -n httpbin \
   -l app.kubernetes.io/name=usp-core-waap-proxy \
   --tail=-1 \
-  | grep -v '\[access\]\|coraza-waf' \
+  | grep 'cookie_manipulation' \
   | grep 'sessionId' \
   | tail -1
 ```{{exec}}
@@ -127,7 +127,7 @@ kubectl logs \
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+[2026-12-15 13:22:08.636141][warn][dynamic_modules][5][git.u-s-p.local/core-waap-extensions/cookie-manipulation-plugin@v0.3.4/internal/plugin.go:246][cookie_manipulation_filter-plugin] msg="attribute action" phase="OnResponseHeaders" action="ADD_IF_ABSENT" cookie="sessionId" attribute="Max-Age" value="3600" request-id="9f834622-532e-47ec-8d7f-642e6a4a3cac"
 ```
 
 </details>
@@ -143,7 +143,7 @@ curl -s -o /dev/null -D - "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45f
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+set-cookie: sessionId=8f14e45fceea167a; Path=/
 ```
 
 </details>
@@ -188,7 +188,7 @@ curl -s -o /dev/null -D - "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45f
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+set-cookie: sessionId=8f14e45fceea167a; Path=/; Max-Age=3600; HttpOnly; SameSite=Strict
 ```
 
 </details>

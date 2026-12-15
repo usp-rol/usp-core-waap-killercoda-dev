@@ -28,7 +28,7 @@ curl -s \
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+Invalid email or password.
 ```
 
 </details>
@@ -53,7 +53,14 @@ done
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+123456: 401
+password: 401
+qwerty: 401
+letmein: 401
+admin: 401
+admin1: 401
+admin12: 401
+admin123: 200
 ```
 
 </details>

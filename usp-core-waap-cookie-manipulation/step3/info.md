@@ -133,7 +133,12 @@ curl -s \
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+{
+  "cookies": {
+    "debug": "false",
+    "sessionId": "8f14e45fceea167a"
+  }
+}
 ```
 
 </details>
@@ -154,7 +159,11 @@ curl -s \
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+{
+  "cookies": {
+    "sessionId": "8f14e45fceea167a"
+  }
+}
 ```
 
 </details>

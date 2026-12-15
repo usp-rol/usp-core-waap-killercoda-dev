@@ -4,6 +4,8 @@
 
 # local kind support: downloaded tools, cluster state and test output
 /local/.bin/
+/local/.env
+/local/certs.d/
 /local/.state/
 /local/test/out/
 __pycache__/

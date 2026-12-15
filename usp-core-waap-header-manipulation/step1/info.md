@@ -68,6 +68,14 @@ kubectl wait pods \
 
 > &#8987; Wait until the USP Core WAAP Pod is running before trying to access the backend (otherwise you'll get a HTTP 502 response)!
 
+Even with the Pod running, the first requests might still fail for a few seconds (empty response or HTTP 502) until USP Core WAAP is fully set up. Wait until it answers successfully:
+
+```shell
+until curl -sf -o /dev/null http://127.0.0.1:30090/; do
+  echo "waiting for USP Core WAAP..."; sleep 2
+done; echo "USP Core WAAP ready"
+```{{exec}}
+
 ### Inspect request headers received by the backend
 
 The httpbin `/headers` endpoint returns the request headers it received as JSON. Access it via USP Core WAAP (node-port 30090) sending an additional `Referer` header:

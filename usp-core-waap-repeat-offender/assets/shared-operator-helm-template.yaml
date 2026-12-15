@@ -13,7 +13,7 @@ operator:
       memory: 64Mi
   config:
     waapSpecDefaults:
-      image: "${CONTAINER_REGISTRY}/${CONTAINER_BASE_PATH}/usp-core-waap-proxy-demo"
+      image: "${CORE_WAAP_PROXY_IMAGE}"
       resources:
         requests:
           cpu: 100m

@@ -109,7 +109,7 @@ For a patch release of a single scenario setting `CORE_WAAP_HELM_VERSION="2.1.3"
 `make test SCENARIO=<scenario>` (or `make test-all`, `make list` shows the scenarios) replays the user journey in a fresh kind cluster and removes it afterwards (`KEEP=1` keeps it for inspection):
 
 * for the intro and every step: start its background script, run its foreground script, execute all `{{exec}}` blocks of its markdown in document order (including the ones within solution sections) in one persistent shell, then poll the step's `verify.sh` like a user pressing `CHECK`
-* failing blocks are retried (a user would retry too) and reported as `RETRIED` in the summary, `{{exec interrupt}}` blocks are stopped after 15s
+* failing blocks are retried (a user would retry too) and reported as `RETRIED` in the summary (`STRICT=1` fails the test instead, as a user running a command once would see it fail), `{{exec interrupt}}` blocks are stopped after 15s
 * transcript and diagnostics (background logs, pods, events, Core WAAP logs) are written to `local/test/out/<scenario>/`
 
 Browser interactions can't be executed, hence steps relying on them contain hidden blocks (HTML comments are not rendered by killercoda) simulating them:
@@ -121,7 +121,19 @@ curl -s ... http://127.0.0.1:30080/rest/user/login
 -->
 ```
 
+Example command outputs: write `TODO-OUTPUT` as the content of a `example command output` block following an `{{exec}}` block, run `make test SCENARIO=<scenario>` and then `tools/fill-outputs.py <scenario>` to replace the placeholders with the outputs recorded in the transcript (review the result, i.e. shorten long outputs).
+
 Further annotations (placed in the line before a code block): `<!-- test:skip -->`, `<!-- test:allow-fail -->`, `<!-- test:expect-fail -->`, `<!-- test:retries N -->`, `<!-- test:timeout N -->`. Avoid `--` within hidden blocks (use short options).
+
+Local overrides (never used on killercoda): a gitignored `local/.env` (`KEY=value` lines) is passed to the runner container by `make up|test`. The `core-waap-2.2` profile honours `CORE_WAAP_PROXY_IMAGE`, `REGISTRY_USER` and `REGISTRY_PASSWORD_B64`, i.e. to test with a non-demo proxy image using your own registry credentials:
+
+```shell
+CORE_WAAP_PROXY_IMAGE=devuspregistry.azurecr.io/usp/core/waap/usp-core-waap-proxy
+REGISTRY_USER=<user>
+REGISTRY_PASSWORD_B64=<base64 encoded password/token>
+```
+
+A registry using a custom CA (i.e. `reg-bob.u-s-p.local`, no credentials needed: set only `CORE_WAAP_PROXY_IMAGE`) additionally needs its CA certificate in the gitignored `local/certs.d/<registry host>/ca.crt`, which is mounted into the kind nodes as containerd registry config (`/etc/containerd/certs.d`) when creating the cluster.
 
 `make lint` runs sync-check, shellcheck and the harness unit tests. The github workflow `.github/workflows/scenarios.yaml` runs lint and tests every scenario of `structure.json` in parallel (one runner per scenario) on pull requests, manually and weekly.
 

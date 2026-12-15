@@ -68,6 +68,14 @@ kubectl wait pods \
 
 > &#8987; Wait until the USP Core WAAP Pod is running before trying to access the backend (otherwise you'll get a HTTP 502 response)!
 
+Even with the Pod running, the first requests might still fail for a few seconds (empty response or HTTP 502) until USP Core WAAP is fully set up. Wait until it answers successfully:
+
+```shell
+until curl -sf -o /dev/null http://127.0.0.1:30090/; do
+  echo "waiting for USP Core WAAP..."; sleep 2
+done; echo "USP Core WAAP ready"
+```{{exec}}
+
 ### Inspect cookies set by the backend
 
 The httpbin `/cookies/set/<name>/<value>` endpoint sets the given cookie using a `Set-Cookie` response header (and redirects to `/cookies`). Let the backend set a `sessionId` cookie via USP Core WAAP (node-port 30090) and look at the response headers (`-D -` prints the response headers, the body is discarded):
@@ -80,7 +88,15 @@ curl -s -o /dev/null -D - "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45f
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+HTTP/1.1 302 Found
+server: envoy
+date: Tue, 15 Dec 2026 13:20:36 GMT
+content-type: text/html; charset=utf-8
+content-length: 223
+location: /cookies
+set-cookie: sessionId=8f14e45fceea167a; Path=/
+access-control-allow-origin: *
+access-control-allow-credentials: true
 ```
 
 </details>
@@ -107,7 +123,13 @@ curl -s \
 <summary>example command output</summary>
 
 ```shell
-TODO-OUTPUT
+{
+  "cookies": {
+    "_ga": "GA1.1.1234567890.1765700000",
+    "debug": "true",
+    "sessionId": "8f14e45fceea167a"
+  }
+}
 ```
 
 </details>

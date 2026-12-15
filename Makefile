@@ -40,7 +40,7 @@ up: ## create cluster + runner and start the scenario
 shell: ## open the scenario terminal
 logs: ## show background script logs
 down: ## delete cluster and runner
-test: ## up, replay the user journey, down (KEEP=1 keeps the cluster)
+test: ## up, replay the user journey, down (KEEP=1 keeps the cluster, STRICT=1 fails on retries)
 up shell logs down test:
 	@test -n "$(SCENARIO)" || { echo "SCENARIO=<dir> required, one of:"; printf '  %s\n' $(SCENARIOS); exit 2; }
 	local/kc $@ $(SCENARIO)
