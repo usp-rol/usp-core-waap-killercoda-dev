@@ -127,7 +127,7 @@ kubectl logs \
 <summary>example command output</summary>
 
 ```shell
-[2026-12-15 13:22:08.636141][warn][dynamic_modules][5][git.u-s-p.local/core-waap-extensions/cookie-manipulation-plugin@v0.3.4/internal/plugin.go:246][cookie_manipulation_filter-plugin] msg="attribute action" phase="OnResponseHeaders" action="ADD_IF_ABSENT" cookie="sessionId" attribute="Max-Age" value="3600" request-id="9f834622-532e-47ec-8d7f-642e6a4a3cac"
+[2026-12-15 13:22:08.636141][warn][dynamic_modules][5][.../cookie-manipulation-plugin@v0.3.4/internal/plugin.go:246][cookie_manipulation_filter-plugin] msg="attribute action" phase="OnResponseHeaders" action="ADD_IF_ABSENT" cookie="sessionId" attribute="Max-Age" value="3600" request-id="9f834622-532e-47ec-8d7f-642e6a4a3cac"
 ```
 
 </details>

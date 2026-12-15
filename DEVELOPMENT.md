@@ -133,7 +133,7 @@ REGISTRY_USER=<user>
 REGISTRY_PASSWORD_B64=<base64 encoded password/token>
 ```
 
-A registry using a custom CA (i.e. `reg-bob.u-s-p.local`, no credentials needed: set only `CORE_WAAP_PROXY_IMAGE`) additionally needs its CA certificate in the gitignored `local/certs.d/<registry host>/ca.crt`, which is mounted into the kind nodes as containerd registry config (`/etc/containerd/certs.d`) when creating the cluster.
+A registry using a custom CA (i.e. an internal registry not needing credentials: set only `CORE_WAAP_PROXY_IMAGE`) additionally needs its CA certificate in the gitignored `local/certs.d/<registry host>/ca.crt`, which is mounted into the kind nodes as containerd registry config (`/etc/containerd/certs.d`) when creating the cluster.
 
 `make lint` runs sync-check, shellcheck and the harness unit tests. The github workflow `.github/workflows/scenarios.yaml` runs lint and tests every scenario of `structure.json` in parallel (one runner per scenario) on pull requests, manually and weekly.
 
@@ -189,7 +189,7 @@ Note: when copying an image to another repository the storage usage does not cha
 
 The reason to manually copy images from `OriginalRepo` to `DemoRepo` is to control access to images (ACR does not support controlling image access only repository level). By this we also get a "view" on what images are used by public use-case like Killercoda (i.e. Killercoda uses openapi side car version 0.0.3 although 0.0.4 and 0.0.5 are released too).
 
-In order to make a version available in the `DemoRepo` login to the `devuspregistry.azurecr.io` (using `usp-ci-bob` access token granting write access) and
+In order to make a version available in the `DemoRepo` login to the `devuspregistry.azurecr.io` (using a CI access token granting write access) and
 
 1. pull original artifact
 1. tag artifact into demo repository
@@ -203,7 +203,7 @@ docker tag devuspregistry.azurecr.io/usp/core/waap/usp-core-waap-operator:1.0.1 
 docker push devuspregistry.azurecr.io/usp/core/waap/demo/usp-core-waap-operator:1.0.1
 ```
 
-For more information also read internal [Core WAAP build wiki](https://git.u-s-p.local/core-waap/core-waap-build/-/wikis/Core-WAAP-Release-Process/)
+For more information also read the internal Core WAAP release process documentation.
 
 ## Reuse software
 
