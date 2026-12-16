@@ -125,7 +125,7 @@ Example command outputs: write `TODO-OUTPUT` as the content of a `example comman
 
 Further annotations (placed in the line before a code block): `<!-- test:skip -->`, `<!-- test:allow-fail -->`, `<!-- test:expect-fail -->`, `<!-- test:retries N -->`, `<!-- test:timeout N -->`. Avoid `--` within hidden blocks (use short options).
 
-Local overrides (never used on killercoda): a gitignored `local/.env` (`KEY=value` lines) is passed to the runner container by `make up|test`. The `core-waap-2.2` profile honours `CORE_WAAP_PROXY_IMAGE`, `REGISTRY_USER` and `REGISTRY_PASSWORD_B64`, i.e. to test with a non-demo proxy image using your own registry credentials:
+Local overrides (never used on killercoda): a gitignored `local/.env` (`KEY=value` lines) is passed to the runner container by `make up|test`. The `core-waap-2.2` profile honours `CORE_WAAP_PROXY_IMAGE`, `CORE_WAAP_PROXY_VERSION`, `REGISTRY_USER` and `REGISTRY_PASSWORD_B64`, i.e. to test with a non-demo proxy image using your own registry credentials:
 
 ```shell
 CORE_WAAP_PROXY_IMAGE=devuspregistry.azurecr.io/usp/core/waap/usp-core-waap-proxy
