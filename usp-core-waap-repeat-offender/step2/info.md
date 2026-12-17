@@ -87,7 +87,9 @@ kubectl wait pods \
 Even with the Pod running, the first requests might still fail for a few seconds (empty response or HTTP 502) until USP Core WAAP is fully set up. Wait until it answers successfully (identifying as client `192.0.2.1`, see below):
 
 ```shell
-until curl -sf -o /dev/null -H "X-Forwarded-For: 192.0.2.1" http://127.0.0.1:30090/; do
+until curl -sf -o /dev/null \
+  -H "X-Forwarded-For: 192.0.2.1" \
+  http://127.0.0.1:30090/; do
   echo "waiting for USP Core WAAP..."; sleep 2
 done; echo "USP Core WAAP ready"
 ```{{exec}}
@@ -125,7 +127,8 @@ The request is denied with `HTTP 403` before reaching the backend: with repeat o
 Repeat the brute-force attack, this time via USP Core WAAP as a client with IP address `203.0.113.10`:
 
 ```shell
-for password in 123456 password qwerty letmein admin admin1 admin12 admin123; do
+for password in 123456 password qwerty letmein \
+    admin admin1 admin12 admin123; do
   echo "${password}: $(curl -s -o /dev/null -w '%{http_code}' \
     -H "X-Forwarded-For: 203.0.113.10" \
     -H "Content-Type: application/json" \
@@ -178,7 +181,12 @@ curl -s -o /dev/null -w '%{http_code}\n' \
 The blocked requests are visible in the USP Core WAAP access log (identified by the `[access]` component), which is written with a short delay. Wait until the last login request is logged:
 
 ```shell
-until kubectl logs -n juiceshop -l app.kubernetes.io/name=usp-core-waap-proxy --tail=-1 | grep 'request.path="/rest/user/login"' | grep 'response.status=200' > /dev/null; do
+until kubectl logs \
+  -n juiceshop \
+  -l app.kubernetes.io/name=usp-core-waap-proxy \
+  --tail=-1 \
+  | grep 'request.path="/rest/user/login"' \
+  | grep 'response.status=200' > /dev/null; do
   echo "waiting for access log..."; sleep 2
 done; echo "access log written"
 ```{{exec}}
@@ -214,12 +222,13 @@ The attacker's requests are denied by repeat offender protection (`response.stat
 The attacker is blocked for 30 seconds (`violation.durationSecs`). Repeat the login attempt of the attacker until it reaches the backend again:
 
 ```shell
-until [ "$(curl -s -o /dev/null -w '%{http_code}' \
+until curl -s -o /dev/null -w '%{http_code}' \
   -H "X-Forwarded-For: 203.0.113.10" \
   -H "Content-Type: application/json" \
   -H "Origin: http://127.0.0.1:30090" \
   -d '{"email":"admin@juice-sh.op","password":"wrong"}' \
-  http://127.0.0.1:30090/rest/user/login)" != 429 ]; do
+  http://127.0.0.1:30090/rest/user/login \
+  | grep -vx 429 > /dev/null; do
   echo "$(date +%T) client 203.0.113.10 still blocked..."; sleep 5
 done; echo "$(date +%T) client 203.0.113.10 unblocked"
 ```{{exec}}

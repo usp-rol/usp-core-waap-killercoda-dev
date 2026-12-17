@@ -105,8 +105,14 @@ The configuration is reloaded by the running USP Core WAAP instance (no restart 
 Let the backend set the `sessionId` cookie again until USP Core WAAP logs the cookie manipulation it would apply:
 
 ```shell
-until kubectl logs -n httpbin -l app.kubernetes.io/name=usp-core-waap-proxy --tail=-1 | grep 'cookie_manipulation' | grep 'sessionId' > /dev/null; do
-  curl -s -o /dev/null "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45fceea167a"
+until kubectl logs \
+  -n httpbin \
+  -l app.kubernetes.io/name=usp-core-waap-proxy \
+  --tail=-1 \
+  | grep 'cookie_manipulation' \
+  | grep 'sessionId' > /dev/null; do
+  curl -s -o /dev/null \
+    "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45fceea167a"
   echo "waiting for configuration reload..."; sleep 5
 done; echo "configuration active"
 ```{{exec}}
@@ -136,7 +142,9 @@ kubectl logs \
 The response itself is not changed yet:
 
 ```shell
-curl -s -o /dev/null -D - "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45fceea167a" | grep -i set-cookie
+curl -s -o /dev/null -D - \
+  "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45fceea167a" \
+  | grep -i set-cookie
 ```{{exec}}
 
 <details>
@@ -157,7 +165,9 @@ Having verified the logged cookie manipulation, enforce it by setting `logOnly: 
 kubectl patch corewaapservice httpbin-usp-core-waap \
   -n httpbin \
   --type=json \
-  -p '[{"op": "replace", "path": "/spec/cookieManipulation/configurations/0/logOnly", "value": false}]'
+  -p '[{"op": "replace",
+        "path": "/spec/cookieManipulation/configurations/0/logOnly",
+        "value": false}]'
 ```{{exec}}
 
 <details>
@@ -173,7 +183,9 @@ corewaapservice.waap.core.u-s-p.ch/httpbin-usp-core-waap patched
 Wait until the configuration is reloaded (indicated by the `HttpOnly` attribute being added):
 
 ```shell
-until curl -s -o /dev/null -D - "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45fceea167a" | grep -qi httponly; do
+until curl -s -o /dev/null -D - \
+  "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45fceea167a" \
+  | grep -qi httponly; do
   echo "waiting for configuration reload..."; sleep 5
 done; echo "configuration active"
 ```{{exec}}
@@ -181,7 +193,9 @@ done; echo "configuration active"
 > &#8987; Wait until the command above shows `configuration active`
 
 ```shell
-curl -s -o /dev/null -D - "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45fceea167a" | grep -i set-cookie
+curl -s -o /dev/null -D - \
+  "http://127.0.0.1:30090/cookies/set/sessionId/8f14e45fceea167a" \
+  | grep -i set-cookie
 ```{{exec}}
 
 <details>

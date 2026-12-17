@@ -111,7 +111,10 @@ EOF
 Wait until the configuration is reloaded (indicated by the `_ga` cookie not reaching the backend anymore):
 
 ```shell
-until ! curl -s -b "_ga=GA1.1.1234567890.1765700000" http://127.0.0.1:30090/cookies | grep -q _ga; do
+until ! curl -s \
+  -b "_ga=GA1.1.1234567890.1765700000" \
+  http://127.0.0.1:30090/cookies \
+  | grep -q _ga; do
   echo "waiting for configuration reload..."; sleep 5
 done; echo "configuration active"
 ```{{exec}}
@@ -146,7 +149,7 @@ curl -s \
 
 The `_ga` cookie was removed and the `debug` cookie value was overwritten before the request was forwarded to the backend, while the `sessionId` cookie was not changed.
 
-As `OVERWRITE_IF_EXISTS` only changes existing cookies, no `debug` cookie is added when the client does not send one:
+`OVERWRITE_IF_EXISTS` only changes existing cookies. Send a request **without** a `debug` cookie to verify that none is added:
 
 ```shell
 curl -s \

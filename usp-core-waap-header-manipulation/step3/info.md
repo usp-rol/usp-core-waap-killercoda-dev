@@ -120,7 +120,8 @@ EOF
 Wait until the configuration is reloaded (indicated by the added `X-Content-Type-Options` response header):
 
 ```shell
-until curl -s -o /dev/null -D - http://127.0.0.1:30090/get | grep -qi x-content-type-options; do
+until curl -s -o /dev/null -D - http://127.0.0.1:30090/get \
+  | grep -qi x-content-type-options; do
   echo "waiting for configuration reload..."; sleep 5
 done; echo "configuration active"
 ```{{exec}}
@@ -155,7 +156,8 @@ cache-control: no-store
 The CORS headers are gone, while the security headers and `cache-control: no-store` were added. The httpbin `/cache/{n}` endpoint declares its response as cacheable for `n` seconds by itself:
 
 ```shell
-curl -s -o /dev/null -D - http://127.0.0.1:30090/cache/60 | grep -i cache-control
+curl -s -o /dev/null -D - http://127.0.0.1:30090/cache/60 \
+  | grep -i cache-control
 ```{{exec}}
 
 <details>

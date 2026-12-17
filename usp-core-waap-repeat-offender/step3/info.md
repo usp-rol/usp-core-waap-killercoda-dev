@@ -34,16 +34,22 @@ spec:
         durationSecs: 60
 ```
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `enabled` | `true` | enables / disables repeat offender protection |
-| `clientIdentification.headerName` | `X-Forwarded-For` | request header identifying a client |
-| `clientIdentification.statusCodeIfMissing` | `403` | status code returned for requests missing the client identification header |
-| `excludedClientIPs` | none | client IP addresses never blocked (i.e. monitoring systems or internal scanners) |
-| `violation.httpCodes` | `4xx`, `5xx` | status codes counted as violation, either single codes (i.e. `"404"`) or ranges (i.e. `"4xx"` for 400-499) |
-| `violation.threshold` | `10` | number of violations after which a client is blocked |
-| `violation.durationSecs` | `60` | time window to count violations and duration of a block |
-| `violation.statusCode` | `429` | status code returned for requests of a blocked client |
+* `enabled` (default `true`)<br />
+  enables / disables repeat offender protection
+* `clientIdentification.headerName` (default `X-Forwarded-For`)<br />
+  request header identifying a client
+* `clientIdentification.statusCodeIfMissing` (default `403`)<br />
+  status code returned for requests missing the client identification header
+* `excludedClientIPs` (default none)<br />
+  client IP addresses never blocked (i.e. monitoring systems or internal scanners)
+* `violation.httpCodes` (default `4xx`, `5xx`)<br />
+  status codes counted as violation, either single codes (i.e. `"404"`) or ranges (i.e. `"4xx"` for 400-499)
+* `violation.threshold` (default `10`)<br />
+  number of violations after which a client is blocked
+* `violation.durationSecs` (default `60`)<br />
+  time window to count violations and duration of a block
+* `violation.statusCode` (default `429`)<br />
+  status code returned for requests of a blocked client
 
 > &#10071; Choose `violation.httpCodes` carefully: using the default `4xx` and `5xx` ranges, legitimate clients might be blocked as well, i.e. by missing resources (`HTTP 404`) referenced by a web page or backend errors (`HTTP 5xx`) not caused by the client.
 

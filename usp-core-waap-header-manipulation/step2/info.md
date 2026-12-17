@@ -104,7 +104,8 @@ corewaapservice.waap.core.u-s-p.ch/httpbin-usp-core-waap configured
 The configuration is reloaded by the running USP Core WAAP instance (no restart required), which might take a minute or two. Wait until the backend receives the added `X-Waap-Protected` header:
 
 ```shell
-until curl -s http://127.0.0.1:30090/headers | grep -q X-Waap-Protected; do
+until curl -s http://127.0.0.1:30090/headers \
+  | grep -q X-Waap-Protected; do
   echo "waiting for configuration reload..."; sleep 5
 done; echo "configuration active"
 ```{{exec}}
