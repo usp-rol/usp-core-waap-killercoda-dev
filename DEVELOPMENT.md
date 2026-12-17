@@ -121,7 +121,14 @@ curl -s ... http://127.0.0.1:30080/rest/user/login
 -->
 ```
 
-Example command outputs: write `TODO-OUTPUT` as the content of a `example command output` block following an `{{exec}}` block, run `make test SCENARIO=<scenario>` and then `tools/fill-outputs.py <scenario>` to replace the placeholders with the outputs recorded in the transcript (review the result, i.e. shorten long outputs).
+Example command outputs: write `TODO-OUTPUT` as the content of a `example command output` block following an `{{exec}}` block, run `make test SCENARIO=<scenario>` and then `tools/fill-outputs.py <scenario>` to replace the placeholders with the outputs recorded in the transcript (review the result, i.e. shorten long outputs). After changing commands, `tools/fill-outputs.py --check <scenario>` verifies all example outputs against the last run (ignoring volatile values like timestamps, IDs or IPs) and `--update` rewrites the differing ones:
+
+```shell
+failed=""
+for s in usp-core-waap-header-manipulation usp-core-waap-cookie-manipulation usp-core-waap-repeat-offender; do
+  make test SCENARIO=$s STRICT=1 && tools/fill-outputs.py --check $s || failed="$failed $s"
+done; echo "failed:${failed:- none}"
+```
 
 Further annotations (placed in the line before a code block): `<!-- test:skip -->`, `<!-- test:allow-fail -->`, `<!-- test:expect-fail -->`, `<!-- test:retries N -->`, `<!-- test:timeout N -->`. Avoid `--` within hidden blocks (use short options).
 
