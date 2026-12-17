@@ -42,7 +42,6 @@ spec:
 There is a file in your home directory with an example `CoreWaapService` definition ready to be applied using `kubectl apply -f` ...
 
 </details>
-<br />
 
 <details>
 <summary>solution</summary>

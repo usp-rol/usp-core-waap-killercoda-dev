@@ -89,7 +89,6 @@ EOF
 ```{{exec}}
 
 </details>
-<br />
 
 <details>
 <summary>example command output</summary>
