@@ -57,8 +57,9 @@ Every scenario can be run in a local kind cluster: a "runner" container acts as 
 
 * Linux or Windows with [WSL2](https://learn.microsoft.com/windows/wsl/) (run all commands within the WSL2 distribution), macOS is untested
 * `docker` (on Windows i.e. Docker Desktop with WSL2 backend) or `podman` (rootless works)
-* `jq`, `python3`, `make` and `git`
-* [kind](https://kind.sigs.k8s.io/) (or run `local/kc tools` to download a pinned version to `local/.bin/`)
+* `jq`, `curl`, `python3`, `make` and `git`
+
+Everything else is provided: `make up` / `make test` verify the prerequisites first and download a pinned [kind](https://kind.sigs.k8s.io/) to `local/.bin/` (unless already installed), `helm` and `kubectl` come with the scenario terminal (`make check` runs the verification alone).
 
 ### Usage
 

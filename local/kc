@@ -7,6 +7,7 @@
 # Run killercoda scenarios in a local kind cluster.
 #
 # usage: local/kc <command> [scenario] [options]
+#   check [--test]              verify host prerequisites, download kind if missing (done automatically by 'up' and 'test')
 #   tools                       download pinned kind binary to local/.bin (if kind is not installed)
 #   build                       build the runner image (done automatically by 'up' if missing)
 #   up <scenario> [--no-host-ports]
@@ -37,7 +38,7 @@ detect_engine() {
   elif command -v docker > /dev/null; then
     echo docker
   else
-    die "neither docker nor podman found"
+    die "neither docker nor podman found: install one of them (https://docs.docker.com/engine/install/ or https://podman.io/docs/installation)"
   fi
 }
 ENGINE=$(detect_engine)
@@ -49,7 +50,7 @@ kind_bin() {
   elif command -v kind > /dev/null; then
     command -v kind
   else
-    die "kind not found: install it or run 'local/kc tools'"
+    die "kind not found: install it or run 'make tools'"
   fi
 }
 
@@ -123,6 +124,23 @@ kind_run() {
   else
     "$kind" "$@"
   fi
+}
+
+# cmd_check [--test] : verify host prerequisites, download kind if missing (helm and kubectl are provided by the runner image)
+cmd_check() {
+  local missing=() tool
+  for tool in jq curl; do
+    command -v "$tool" > /dev/null || missing+=("$tool")
+  done
+  [ "${1:-}" = --test ] && ! command -v python3 > /dev/null && missing+=(python3)
+  [ ${#missing[@]} -eq 0 ] || die "missing host tools: ${missing[*]} (i.e. 'sudo apt install ${missing[*]}')"
+  $ENGINE info > /dev/null 2>&1 \
+    || die "$ENGINE is installed but not usable: is it running and may your user use it (i.e. 'sudo systemctl start docker', docker group)?"
+  if [ ! -x "$ROOT/local/.bin/kind" ] && ! command -v kind > /dev/null; then
+    info "kind not found, downloading it to local/.bin"
+    cmd_tools > /dev/null
+  fi
+  info "prerequisites ok: $ENGINE, $("$(kind_bin)" version | cut -d' ' -f1-2) (helm/kubectl are provided within the scenario)"
 }
 
 cmd_build() {
@@ -252,6 +270,7 @@ cmd_list() {
 }
 
 case "${1:-}" in
+  check) cmd_check "${2:-}" ;;
   tools) cmd_tools ;;
   build) cmd_build ;;
   list) cmd_list ;;
@@ -259,6 +278,10 @@ case "${1:-}" in
     cmd=$1
     use_scenario "${2:-}"
     shift 2
+    case "$cmd" in
+      up) cmd_check ;;
+      test) cmd_check --test ;;
+    esac
     "cmd_$cmd" "$@"
     ;;
   *)

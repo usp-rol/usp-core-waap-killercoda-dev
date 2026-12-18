@@ -7,7 +7,7 @@ SCENARIO ?=
 SCENARIOS := $(shell jq -r '.items[].path' structure.json)
 SHELL_SCRIPTS := $(shell find shared tools local -name '*.sh') local/kc local/runner/kcrc
 
-.PHONY: help list tools sync sync-check lint unit up shell logs down test test-all
+.PHONY: help list check tools sync sync-check lint unit up shell logs down test test-all
 
 help: ## show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "usage: make <target> [SCENARIO=<dir>]\n"} \
@@ -33,6 +33,9 @@ lint: sync-check unit ## sync-check + unit + shellcheck + no inline SPDX in asse
 	@! grep -l SPDX */assets/*.yaml shared/profiles/*/*.yaml || { echo "use .license files for yaml assets (see DEVELOPMENT.md)"; exit 1; }
 
 ##@ Local kind cluster (SCENARIO=<dir> required for up|shell|logs|down|test)
+check: ## verify host prerequisites (docker/podman, jq, curl, python3), download kind if missing
+	local/kc check --test
+
 tools: ## download pinned kind to local/.bin (if kind is not installed)
 	local/kc tools
 
