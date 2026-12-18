@@ -91,7 +91,7 @@ EOF
 </details>
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 corewaapservice.waap.core.u-s-p.ch/httpbin-usp-core-waap configured
@@ -123,7 +123,7 @@ curl -s \
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 {
@@ -156,7 +156,7 @@ curl -s \
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 {

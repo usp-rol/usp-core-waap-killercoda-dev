@@ -106,7 +106,7 @@ curl -s -o /dev/null -w '%{http_code}\n' \
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 403
@@ -138,7 +138,7 @@ done
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 123456: 401
@@ -168,7 +168,7 @@ curl -s -o /dev/null -w '%{http_code}\n' \
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 200

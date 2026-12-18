@@ -120,7 +120,7 @@ curl -s \
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 {

@@ -25,7 +25,7 @@ curl -s \
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 Invalid email or password.
@@ -51,7 +51,7 @@ done
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 123456: 401

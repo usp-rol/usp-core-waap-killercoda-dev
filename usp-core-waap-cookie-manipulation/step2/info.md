@@ -98,11 +98,7 @@ EOF
 </details>
 <br />
 
-The configuration is reloaded by the running USP Core WAAP instance (no restart required), which might take a minute or two.
-
-### Inspect the USP Core WAAP logs
-
-Let the backend set the `sessionId` cookie again until USP Core WAAP logs the cookie manipulation it would apply:
+The configuration is reloaded by the running USP Core WAAP instance (no restart required), which might take a minute or two. Let the backend set the `sessionId` cookie again until USP Core WAAP logs the cookie manipulation it would apply:
 
 ```shell
 until kubectl logs \
@@ -118,6 +114,10 @@ done; echo "configuration active"
 ```{{exec}}
 
 > &#8987; Wait until the command above shows `configuration active`
+
+### Inspect the USP Core WAAP logs
+
+Show the logged cookie manipulation:
 
 ```shell
 kubectl logs \
@@ -148,7 +148,7 @@ curl -s -o /dev/null -D - \
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 set-cookie: sessionId=8f14e45fceea167a; Path=/
@@ -171,7 +171,7 @@ kubectl patch corewaapservice httpbin-usp-core-waap \
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 corewaapservice.waap.core.u-s-p.ch/httpbin-usp-core-waap patched
@@ -199,7 +199,7 @@ curl -s -o /dev/null -D - \
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 set-cookie: sessionId=8f14e45fceea167a; Path=/; Max-Age=3600; HttpOnly; SameSite=Strict

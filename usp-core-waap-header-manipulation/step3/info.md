@@ -161,7 +161,7 @@ curl -s -o /dev/null -D - http://127.0.0.1:30090/cache/60 \
 ```{{exec}}
 
 <details>
-<summary>example command output</summary>
+<summary>expected command output</summary>
 
 ```shell
 cache-control: public, max-age=60

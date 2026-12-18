@@ -6,7 +6,7 @@
 
 """Fill, check or update the example command outputs of a scenario using a `make test` transcript.
 
-An output block is the fenced block of an `example command output` <details> section following an
+An output block is the fenced block of an `example` / `expected command output` <details> section following an
 {{exec}} block; it gets the output of the last attempt of that exec block (matched by step and line).
 Volatile values (timestamps, IDs, IPs, pod hashes, ...) are ignored when comparing outputs.
 
@@ -24,7 +24,7 @@ import re
 import sys
 
 PLACEHOLDER = "TODO-OUTPUT"
-SUMMARY = "<summary>example command output</summary>"
+SUMMARIES = {f"<summary>{kind} command output</summary>" for kind in ("example", "expected")}
 BLOCK_RE = re.compile(r"^  \$ \[step (\d+) line (\d+) \((\w+)\), attempt \d+\]$")
 END_RE = re.compile(r"^(  [!+-] |=== )")
 FENCE_RE = re.compile(r"^\s*```")
@@ -69,7 +69,7 @@ def output_blocks(lines):
     fence = exec_line = None
     in_output = False
     for i, line in enumerate(lines):
-        if line.strip() == SUMMARY:
+        if line.strip() in SUMMARIES:
             in_output = exec_line is not None
         elif FENCE_RE.match(line) and fence is None:
             fence = i + 1

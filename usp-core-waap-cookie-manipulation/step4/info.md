@@ -12,7 +12,7 @@ SPDX-License-Identifier: GPL-3.0-only
 
 > &#128270; Refer to the [cookie manipulation documentation](https://docs.united-security-providers.ch/usp-core-waap/2.2.x/configuration/cookie-manipulation/) for a complete description and the [API reference](https://docs.united-security-providers.ch/usp-core-waap/2.2.x/configuration/crd-doc/#corewaapservicespeccookiemanipulation) for all available configuration options.
 
-Cookie manipulation is disabled by default. It is configured via `spec.cookieManipulation.configurations`, a list of named configurations each holding a list of `request` (`Cookie` request headers) and / or `response` (`Set-Cookie` response headers) cookie manipulations. A configuration is applied
+Cookie manipulation is disabled by default. It is configured via `spec.cookieManipulation.configurations`, a list of named configurations each holding a list of `request` (`Cookie` request headers) and / or `response` (`Set-Cookie` response headers) cookie manipulations. A configuration is applied:
 
 * to all routes using `spec.cookieManipulation.defaultManipulationRef` (as done in this scenario)
 * to a specific route using `spec.routes[].cookieManipulationRef`, overriding the default for this route
